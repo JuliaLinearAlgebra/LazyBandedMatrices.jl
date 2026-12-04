@@ -78,8 +78,8 @@ end
         @test copy(A') == A'
     end
     @testset "block vec vcat" begin
-        a = BlockedArray(1:5, SVector(1,3))
-        b = BlockedArray(2:6, SVector(1,3))
+        a = BlockedArray(1:4, SVector(1,3))
+        b = BlockedArray(2:5, SVector(1,3))
 
         c = BlockVcat(a,b)
         @test c == [a; b]
@@ -157,7 +157,7 @@ end
     end
 
     @testset "use int when possible" begin
-        a = BlockedArray(1:5, SVector(1,3))
+        a = BlockedArray(1:4, SVector(1,3))
         b = BlockVcat(1:2, a, 3:4)
         @test axes(b,1) == blockedrange([2, 1, 3, 2])
     end
