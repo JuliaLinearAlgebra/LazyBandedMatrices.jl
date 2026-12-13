@@ -233,13 +233,21 @@ const InfKronTravBandedBlockBandedLayout = LazyBandedMatricesInfiniteArraysExt.I
             ax = axes(blockinterlace(BlockedOneTo(f:s:∞), b), 1)
             @test blocklengths(ax)[1:10] == vec([f fill(s,1,4); ones(Int,1,5)])
             @test findblock(ax, 100) == Block(findfirst(≥(100), cumsum(vec([f fill(s,1,99); ones(Int,1,100)]))))
+            @test length(ax) ≡ ℵ₀
+            # unit blocks first
+            ax = axes(blockinterlace(b, BlockedOneTo(f:s:∞)), 1)
+            @test blocklengths(ax)[1:10] == vec([ones(Int,1,5); f fill(s,1,4)])
+            @test findblock(ax, 100) == Block(findfirst(≥(100), cumsum(vec([ones(Int,1,100); f fill(s,1,99)]))))
+            @test length(ax) ≡ ℵ₀
         end
+        @test blockinterlace(b, a)[Block.(1:4)] == [1; 1; 2; 2; 3]
 
         X = BandedMatrix(0 => 1:∞, 2 => Ones(∞))
         Y = BandedMatrix(0 => Ones(∞), -1 => 2Ones(∞))
         for M in (blockinterlace(BlockedArray(X, (a,a)), BlockedArray(Y, (b,b))),
                   blockinterlace(BlockedArray(X, (a,a)), BlockedArray(Y, (b,a)); dims=1),
-                  blockinterlace(BlockedArray(X, (a,a)), BlockedArray(Y, (a,b)); dims=2))
+                  blockinterlace(BlockedArray(X, (a,a)), BlockedArray(Y, (a,b)); dims=2),
+                  blockinterlace(BlockedArray(Y, (b,b)), BlockedArray(X, (a,a))))
             Md = M[1:40, 1:40]
             for j in 1:20
                 @test findall(!iszero, Md[:, j]) ⊆ colsupport(M, j)

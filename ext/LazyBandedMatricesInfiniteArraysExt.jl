@@ -72,6 +72,12 @@ function _blockinterlace_axes(a::BlockedOneTo{Int,InfStepRange{Int,Int}}, ::Bloc
     f, s = first(a.lasts), step(a.lasts)
     BlockedOneTo((s+1) * (n .÷ 2) .+ s * _mod.(n,2) .+ (f - s))
 end
+# and in the other order, unit blocks with block lengths f, s, s, … gives block lengths 1, f, 1, s, 1, s, …
+function _blockinterlace_axes(::BlockedOneTo{Int,OneToInf{Int}}, a::BlockedOneTo{Int,InfStepRange{Int,Int}})
+    n = 1:∞
+    f, s = first(a.lasts), step(a.lasts)
+    BlockedOneTo((s+1) * (n .÷ 2) .+ _mod.(n,2) .+ (f - s) * (n .≥ 2))
+end
 # interlacing unit blocks gives unit blocks
 _blockinterlace_axes(::BlockedOneTo{Int,OneToInf{Int}}, ::BlockedOneTo{Int,OneToInf{Int}}...) = BlockedOneTo(oneto(∞))
 end
